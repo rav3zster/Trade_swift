@@ -4,6 +4,7 @@ import { getDocs, query, where, collection } from 'firebase/firestore';
 import { db } from '../../config/FirebaseConfig';
 import { useUser } from '@clerk/clerk-expo';
 import UserItem from '../../components/inbox/UserItem';
+import Colors from '../../constants/Colors';
 
 export default function Inbox() {
   const { user } = useUser();
@@ -58,21 +59,31 @@ export default function Inbox() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Inbox</Text>
+      <Text style={styles.title}>Messages</Text>
       {loader ? (
-        <ActivityIndicator size="large" color="#0000ff" />
-      ) : (
+        <View style={styles.loaderContainer}>
+          <ActivityIndicator size="large" color={Colors.PRIMARY} />
+          <Text style={styles.loadingText}>Loading conversations...</Text>
+        </View>
+      ) : MapOtherUserList().length > 0 ? (
         <FlatList
           data={MapOtherUserList()}
           refreshing={loader}
           onRefresh={GetUserList}
           keyExtractor={(item, index) => item.docId || index.toString()}
-          renderItem={({ item }) => (
-            <View style={styles.listItem}>
-              <UserItem userInfo={item} />
-            </View>
+          renderItem={({ item, index }) => (
+            <UserItem userInfo={item} index={index} />
           )}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.listContent}
         />
+      ) : (
+        <View style={styles.emptyContainer}>
+          <Text style={styles.emptyTitle}>No conversations yet</Text>
+          <Text style={styles.emptySubtitle}>
+            Start trading to connect with other users!
+          </Text>
+        </View>
       )}
     </View>
   );
@@ -81,25 +92,49 @@ export default function Inbox() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 20,
-    backgroundColor: '#f9f9f9',
+    backgroundColor: Colors.BACKGROUND,
+    paddingTop: 20,
   },
   title: {
-    fontFamily: 'outfit-medium',
-    fontSize: 30,
+    fontFamily: 'outfit-bold',
+    fontSize: 28,
+    color: Colors.PRIMARY,
     marginBottom: 20,
-    marginTop:20
-    
+    marginHorizontal: 20,
+    marginTop: 20,
   },
-  listItem: {
-    backgroundColor: '#ffffff',
-    padding: 15,
-    borderRadius: 10,
-    marginBottom: 10,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.2,
-    shadowRadius: 1.5,
-    elevation: 3,
+  loaderContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    fontFamily: 'outfit-medium',
+    fontSize: 16,
+    color: Colors.GRAY,
+    marginTop: 10,
+  },
+  listContent: {
+    paddingBottom: 100,
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 40,
+  },
+  emptyTitle: {
+    fontFamily: 'outfit-bold',
+    fontSize: 20,
+    color: Colors.PRIMARY,
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  emptySubtitle: {
+    fontFamily: 'outfit',
+    fontSize: 16,
+    color: Colors.GRAY,
+    textAlign: 'center',
+    lineHeight: 24,
   },
 });
